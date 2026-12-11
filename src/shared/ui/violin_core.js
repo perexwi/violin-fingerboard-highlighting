@@ -111,6 +111,50 @@ function buildBoard(maxSemitone)
     return rows;
 }
 
+// Reference finger stops for positions 1-7, in semitones above the open
+// string. The intervals follow the standard hand frames of the C major
+// scale on the D string; the same semitone offsets apply to every string.
+var POSITION_FINGERS = [
+    [2, 3, 5, 7],
+    [3, 5, 7, 9],
+    [5, 7, 9, 10],
+    [7, 9, 10, 12],
+    [9, 10, 12, 14],
+    [10, 12, 14, 15],
+    [12, 14, 15, 17]
+];
+
+function ordinal(number)
+{
+    var rest = number % 100;
+    if (rest >= 11 && rest <= 13) {
+        return number + "th";
+    }
+    switch (number % 10) {
+    case 1:
+        return number + "st";
+    case 2:
+        return number + "nd";
+    case 3:
+        return number + "rd";
+    default:
+        return number + "th";
+    }
+}
+
+function buildPositions()
+{
+    var result = [];
+    for (var index = 0; index < POSITION_FINGERS.length; index++) {
+        result.push({
+            number: index + 1,
+            label: ordinal(index + 1) + " position",
+            fingers: POSITION_FINGERS[index].slice()
+        });
+    }
+    return result;
+}
+
 function isNote(element)
 {
     return !!element && typeof element.pitch === "number";
@@ -329,6 +373,7 @@ if (typeof module !== "undefined" && module.exports) {
         cellName: cellName,
         positionsForPitch: positionsForPitch,
         buildBoard: buildBoard,
+        buildPositions: buildPositions,
         collectSelectedNotes: collectSelectedNotes,
         selectionSignature: selectionSignature,
         selectedPositionMap: selectedPositionMap,

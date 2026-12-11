@@ -21,6 +21,8 @@ in the score.
   than G-sharp) in the highlight labels.
 - Range selector for 12, 24, or 30 semitones.
 - Zoom in and zoom out buttons for the fingerboard.
+- A reference Positions ladder for 1st through 7th position, with finger
+  numbers 1-4 aligned to the semitone grid.
 - Horizontal scrolling when the panel is narrower than the fingerboard.
 - Light and dark themes.
 - Does not modify the score and never creates undo history.
@@ -82,6 +84,12 @@ version you use.
 5. Use the **Range** buttons to show 12, 24, or 30 semitones.
 6. Use the **−** and **+** buttons to zoom the fingerboard out or in. Zooming
    changes the semitone spacing and label size; all four strings stay visible.
+7. Below the fingerboard, the **Positions** ladder shows the four finger stops
+   for 1st through 7th position. The circles are numbered by finger and line up
+   with the semitone columns above.
+
+The position ladder is a reference guide. Real fingerings depend on the key,
+the string, and the musical passage.
 
 Each row is a string, and each column is a semitone above the open string.
 Position 0 is the open string. When a pitch exists in more than one place, all
@@ -94,7 +102,8 @@ The plugin uses the shared `src/shared/ui/violin_core.js` model to:
 - map MIDI pitches to string/semitone positions;
 - read notes, chords, and range selections from the score;
 - expand a selected note to the other notes of its chord;
-- deduplicate pitches and keep the MuseScore TPC spelling.
+- deduplicate pitches and keep the MuseScore TPC spelling;
+- provide the reference finger stops used by the Positions ladder.
 
 The selection is polled because MuseScore 4.7 does not reliably emit the legacy
 `scoreStateChanged` signal for selection changes. The legacy adapter also

@@ -43,6 +43,29 @@ test("buildBoard creates four rows and maxSemitone + 1 cells", () => {
     assert.equal(board[0].cells[30].name, "A♯");
 });
 
+test("buildPositions exposes the reference finger stops", () => {
+    const positions = Core.buildPositions();
+    assert.equal(positions.length, 7);
+    assert.deepEqual(positions[0], {
+        number: 1,
+        label: "1st position",
+        fingers: [2, 3, 5, 7]
+    });
+    assert.deepEqual(positions[2], {
+        number: 3,
+        label: "3rd position",
+        fingers: [5, 7, 9, 10]
+    });
+    assert.deepEqual(positions[6].fingers, [12, 14, 15, 17]);
+    assert.equal(positions[2].fingers[0], positions[0].fingers[2]);
+});
+
+test("buildPositions returns fresh finger arrays", () => {
+    const first = Core.buildPositions();
+    first[0].fingers.push(99);
+    assert.deepEqual(Core.buildPositions()[0].fingers, [2, 3, 5, 7]);
+});
+
 test("positionsForPitch returns every matching string and semitone", () => {
     assert.deepEqual(Core.positionsForPitch(55, 30), [{ string: 3, semitone: 0 }]);
     assert.deepEqual(Core.positionsForPitch(62, 30), [

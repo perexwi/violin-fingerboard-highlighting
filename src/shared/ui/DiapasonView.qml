@@ -79,21 +79,37 @@ Rectangle {
     readonly property int cellWidth: Math.round(28 * zoom)
     readonly property int rowHeight: 32
     readonly property int headerRowHeight: 22
-    readonly property int labelWidth: Math.round(54 * zoom)
+    readonly property int labelWidth: Math.round(64 * zoom)
     readonly property int nutWidth: Math.max(6, Math.round(8 * zoom))
     readonly property int boardGap: 8
     readonly property int cardPadding: 12
     readonly property int boardWidth: nutWidth + (maxSemitone + 1) * cellWidth
     readonly property int boardHeight: headerRowHeight + 4 * rowHeight
 
+    readonly property var positionRows: Core.buildPositions()
+    readonly property int positionRowHeight: 24
+    readonly property int positionHeaderHeight: 16
+    readonly property int positionGap: 8
+    readonly property int positionAreaHeight:
+        positionGap + positionHeaderHeight
+        + positionRows.length * positionRowHeight
+
     readonly property int cellFontSize: Math.max(7, Math.round(9 * zoom))
     readonly property int guideFontSize: Math.max(7, Math.round(8 * zoom))
     readonly property int stringFontSize: Math.max(9, Math.round(12 * zoom))
     readonly property int pillHeight: Math.min(rowHeight - 6,
                                                Math.max(14, Math.round(19 * zoom)))
+    readonly property int positionDotSize:
+        Math.max(10, Math.min(20, Math.round(14 * zoom)))
+    readonly property int positionDotFontSize:
+        Math.max(7, Math.round(positionDotSize * 0.55))
+    readonly property int positionLabelFontSize: Math.max(7, Math.round(8 * zoom))
+    readonly property int positionHeaderFontSize: Math.max(7, Math.round(8 * zoom))
+    readonly property int positionLineHeight: Math.max(1, Math.round(1.5 * zoom))
 
     implicitWidth: 990
-    implicitHeight: 322
+    implicitHeight: 14 + 86 + 10 + cardPadding * 2 + boardHeight
+                    + positionAreaHeight + 8 + 16 + 14
 
     readonly property color backgroundColor: darkMode ? "#1b1b1d" : "#f4f1ec"
     readonly property color panelColor: darkMode ? "#242426" : "#ffffff"
@@ -389,7 +405,7 @@ Rectangle {
         x: 14
         y: headerCard.y + headerCard.height + 10
         width: root.width - 28
-        height: root.cardPadding * 2 + root.boardHeight
+        height: root.cardPadding * 2 + root.boardHeight + root.positionAreaHeight
         radius: 10
         color: root.boardColor
         border.width: 1
@@ -401,6 +417,13 @@ Rectangle {
             anchors.fill: parent
             anchors.margins: root.cardPadding
             clip: true
+
+            Rectangle {
+                y: root.boardHeight + root.positionGap / 2
+                width: parent.width
+                height: 1
+                color: root.boardBorderColor
+            }
 
             Column {
                 id: stringLabels
@@ -428,6 +451,49 @@ Rectangle {
                             color: root.boardTextColor
                             font.pixelSize: root.stringFontSize
                             font.bold: true
+                        }
+                    }
+                }
+
+                Item {
+                    width: 1
+                    height: root.positionGap
+                }
+
+                Item {
+                    width: stringLabels.width
+                    height: root.positionHeaderHeight
+
+                    Text {
+                        width: parent.width
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Positions")
+                        color: root.boardMutedColor
+                        font.pixelSize: root.positionHeaderFontSize
+                        font.bold: true
+                    }
+                }
+
+                Repeater {
+                    model: root.positionRows
+
+                    delegate: Item {
+                        property var positionData: modelData
+
+                        width: stringLabels.width
+                        height: root.positionRowHeight
+
+                        Text {
+                            width: parent.width
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: positionData.label
+                            color: positionData.fingers[0] <= root.maxSemitone
+                                   ? root.boardTextColor : root.boardFaintColor
+                            font.pixelSize: root.positionLabelFontSize
+                            font.bold: true
+                            elide: Text.ElideRight
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: positionData.label
                         }
                     }
                 }
@@ -562,6 +628,85 @@ Rectangle {
                                                 elide: Text.ElideRight
                                             }
                                         }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Item {
+                        width: 1
+                        height: root.positionGap
+                    }
+
+                    Item {
+                        width: 1
+                        height: root.positionHeaderHeight
+                    }
+
+                    Repeater {
+                        model: root.positionRows
+
+                        delegate: Item {
+                            id: positionRow
+
+                            property var positionData: modelData
+                            readonly property var visibleFingers: {
+                                var result = []
+                                for (var fingerIndex = 0;
+                                     fingerIndex < positionData.fingers.length;
+                                     fingerIndex++) {
+                                    if (positionData.fingers[fingerIndex] <= root.maxSemitone) {
+                                        result.push(positionData.fingers[fingerIndex])
+                                    }
+                                }
+                                return result
+                            }
+                            readonly property real firstCenter:
+                                visibleFingers.length > 0
+                                ? root.nutWidth
+                                  + (visibleFingers[0] + 0.5) * root.cellWidth
+                                : 0
+                            readonly property real lastCenter:
+                                visibleFingers.length > 0
+                                ? root.nutWidth
+                                  + (visibleFingers[visibleFingers.length - 1]
+                                     + 0.5) * root.cellWidth
+                                : 0
+
+                            width: boardColumn.width
+                            height: root.positionRowHeight
+                            opacity: positionData.fingers[0] <= root.maxSemitone ? 1 : 0.35
+
+                            Rectangle {
+                                visible: positionRow.visibleFingers.length > 1
+                                x: positionRow.firstCenter
+                                y: (parent.height - height) / 2
+                                width: Math.max(0, positionRow.lastCenter - positionRow.firstCenter)
+                                height: root.positionLineHeight
+                                radius: height / 2
+                                color: root.boardMutedColor
+                            }
+
+                            Repeater {
+                                model: positionRow.visibleFingers
+
+                                delegate: Rectangle {
+                                    x: root.nutWidth + (modelData + 0.5) * root.cellWidth - width / 2
+                                    y: (parent.height - height) / 2
+                                    width: root.positionDotSize
+                                    height: width
+                                    radius: width / 2
+                                    color: root.nutColor
+                                    border.width: 1
+                                    border.color: root.boardBorderColor
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: index + 1
+                                        color: root.boardColor
+                                        font.pixelSize: root.positionDotFontSize
+                                        font.bold: true
                                     }
                                 }
                             }
