@@ -112,16 +112,17 @@ function buildBoard(maxSemitone)
 }
 
 // Reference finger stops for positions 1-7, in semitones above the open
-// string. The intervals follow the standard hand frames of the C major
-// scale on the D string; the same semitone offsets apply to every string.
+// string. The offsets follow the natural notes of the G string, so each
+// position reads A-B-C-D, B-C-D-E, C-D-E-F and so on. The same hand frame
+// applies to every string, producing the usual sharp spellings elsewhere.
 var POSITION_FINGERS = [
-    [2, 3, 5, 7],
-    [3, 5, 7, 9],
+    [2, 4, 5, 7],
+    [4, 5, 7, 9],
     [5, 7, 9, 10],
     [7, 9, 10, 12],
     [9, 10, 12, 14],
-    [10, 12, 14, 15],
-    [12, 14, 15, 17]
+    [10, 12, 14, 16],
+    [12, 14, 16, 17]
 ];
 
 function ordinal(number)

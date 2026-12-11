@@ -49,21 +49,37 @@ test("buildPositions exposes the reference finger stops", () => {
     assert.deepEqual(positions[0], {
         number: 1,
         label: "1st position",
-        fingers: [2, 3, 5, 7]
+        fingers: [2, 4, 5, 7]
     });
     assert.deepEqual(positions[2], {
         number: 3,
         label: "3rd position",
         fingers: [5, 7, 9, 10]
     });
-    assert.deepEqual(positions[6].fingers, [12, 14, 15, 17]);
+    assert.deepEqual(positions[6].fingers, [12, 14, 16, 17]);
     assert.equal(positions[2].fingers[0], positions[0].fingers[2]);
+});
+
+test("positions read the natural notes of the G string", () => {
+    const gRow = Core.buildBoard(30)[3];
+    const names = Core.buildPositions().map(position =>
+        position.fingers.map(finger => gRow.cells[finger].name)
+    );
+    assert.deepEqual(names, [
+        ["A", "B", "C", "D"],
+        ["B", "C", "D", "E"],
+        ["C", "D", "E", "F"],
+        ["D", "E", "F", "G"],
+        ["E", "F", "G", "A"],
+        ["F", "G", "A", "B"],
+        ["G", "A", "B", "C"]
+    ]);
 });
 
 test("buildPositions returns fresh finger arrays", () => {
     const first = Core.buildPositions();
     first[0].fingers.push(99);
-    assert.deepEqual(Core.buildPositions()[0].fingers, [2, 3, 5, 7]);
+    assert.deepEqual(Core.buildPositions()[0].fingers, [2, 4, 5, 7]);
 });
 
 test("positionsForPitch returns every matching string and semitone", () => {

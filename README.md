@@ -86,7 +86,9 @@ version you use.
    changes the semitone spacing and label size; all four strings stay visible.
 7. Below the fingerboard, the **Positions** ladder shows the four finger stops
    for 1st through 7th position. The circles are numbered by finger and line up
-   with the semitone columns above.
+   with the semitone columns above. The frames follow the natural notes on the
+   G string, so 1st position reads A-B-C-D and each later position continues up
+   the scale.
 
 The position ladder is a reference guide. Real fingerings depend on the key,
 the string, and the musical passage.
