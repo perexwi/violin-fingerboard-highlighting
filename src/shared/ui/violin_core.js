@@ -275,13 +275,20 @@ function notesWithoutPositions(notes, maxSemitone)
     return result;
 }
 
-function selectionLabels(notes)
+function selectionLabels(notes, limit)
 {
+    var count = typeof limit === "number"
+              ? Math.min(limit, notes.length)
+              : notes.length;
     var labels = [];
-    for (var index = 0; index < notes.length; index++) {
+    for (var index = 0; index < count; index++) {
         labels.push(notes[index].label);
     }
-    return labels.join(", ");
+    var text = labels.join(", ");
+    if (count < notes.length) {
+        text += " …";
+    }
+    return text;
 }
 
 function labelForPitch(notes, pitch)

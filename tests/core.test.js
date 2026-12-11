@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
@@ -197,6 +199,18 @@ test("notesWithoutPositions reports notes outside the range", () => {
     assert.equal(outside.length, 1);
     assert.equal(outside[0].label, "C8");
     assert.equal(Core.notesWithoutPositions([{ pitch: 54 }], 0)[0].pitch, 54);
+});
+
+test("selectionLabels can cap a long summary", () => {
+    const notes = [
+        { pitch: 55, label: "G3" },
+        { pitch: 57, label: "A3" },
+        { pitch: 59, label: "B3" },
+        { pitch: 60, label: "C4" }
+    ];
+
+    assert.equal(Core.selectionLabels(notes, 2), "G3, A3 …");
+    assert.equal(Core.selectionLabels(notes), "G3, A3, B3, C4");
 });
 
 test("labelForPitch finds the selected spelling", () => {
