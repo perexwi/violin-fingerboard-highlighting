@@ -3,6 +3,7 @@
     "type": "form",
     "title": "Violin Diapason",
     "description": "Violin fingerboard highlighting the selected notes.",
+    "category": "composing-arranging-tools",
     "thumbnail": "violin_diapason.png",
     "version": "0.1.0",
     "apiversion": 2,

@@ -14,16 +14,33 @@ MuseScore {
     title: qsTr("Violin Diapason")
     description: qsTr("Show the violin fingerboard and highlight the selected notes.")
     pluginType: "dialog"
-    categoryCode: "note-input"
+    categoryCode: "composing-arranging-tools"
     thumbnailName: "violin_diapason.png"
     requiresScore: true
 
-    width: view.implicitWidth
+    width: Math.min(view.implicitWidth, Screen.desktopAvailableWidth - 64)
     height: view.implicitHeight
 
-    readonly property bool darkMode: Window.window
-                                     ? Window.window.color.hsvValue < 0.5
-                                     : false
+    // The window background can be transparent for hosted dialogs, so prefer
+    // the theme-colored viewer rectangle around the plugin.
+    readonly property bool darkMode: plugin.detectDarkMode()
+
+    function detectDarkMode()
+    {
+        var item = plugin.parent
+        for (var depth = 0; item && depth < 8; depth++) {
+            if (item.color !== undefined && item.color.a > 0) {
+                return item.color.hsvValue < 0.5
+            }
+            item = item.parent
+        }
+
+        if (Window.window && Window.window.color.a > 0) {
+            return Window.window.color.hsvValue < 0.5
+        }
+
+        return false
+    }
 
     DiapasonView {
         id: view
@@ -37,7 +54,7 @@ MuseScore {
 
         interval: 150
         repeat: true
-        running: plugin.visible && Qt.application.state === Qt.ApplicationActive
+        running: plugin.visible
         triggeredOnStart: true
         onTriggered: view.refreshFromScore(plugin.curScore)
     }

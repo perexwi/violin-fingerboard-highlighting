@@ -46,8 +46,9 @@ mkdir -p ~/Documents/MuseScore4/Plugins
 cp -r dist/legacy/violin_fingering ~/Documents/MuseScore4/Plugins/
 ```
 
-Restart MuseScore, then enable and launch **Violin Diapason** from
-**Home > Plugins** or the **Plugins** menu.
+Restart MuseScore, open **Plugins > Manage plugins...**, find
+**Violin Diapason**, and click **Enable**. Launch it afterwards from
+**Plugins > Composing/arranging tools**.
 
 ### Extension form (MuseScore 4.7.x / 5.x)
 
@@ -60,8 +61,13 @@ cp -r dist/extension/violin_diapason ~/.local/share/MuseScore/MuseScore4/extensi
 
 For MuseScore 5.x, use `MuseScore5` instead of `MuseScore4` in the path.
 
-Restart MuseScore and launch **Violin Diapason** from the extensions list or
-the **Plugins** menu.
+Restart MuseScore, enable **Violin Diapason** on the **Plugins** page
+(**Plugins > Manage plugins...**), and launch it from
+**Plugins > Composing/arranging tools**.
+
+New plugins are disabled by default. If both packages are installed, they
+appear as two entries with the same name; enable only the one for the host
+version you use.
 
 ## Usage
 

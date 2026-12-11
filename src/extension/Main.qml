@@ -2,6 +2,7 @@
 // MuseScore extension API adapter.
 
 import QtQuick
+import QtQuick.Window
 
 import MuseApi.Controls
 import MuseApi.Engraving
@@ -10,7 +11,7 @@ import "ui"
 ExtensionBlank {
     id: root
 
-    implicitWidth: view.implicitWidth
+    implicitWidth: Math.min(view.implicitWidth, Screen.desktopAvailableWidth - 64)
     implicitHeight: view.implicitHeight
     color: api.theme.backgroundPrimaryColor
 
@@ -30,7 +31,7 @@ ExtensionBlank {
 
         interval: 150
         repeat: true
-        running: root.visible && Qt.application.state === Qt.ApplicationActive
+        running: root.visible
         triggeredOnStart: true
         onTriggered: root.refresh()
     }
