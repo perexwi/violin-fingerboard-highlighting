@@ -19,7 +19,7 @@ ExtensionBlank {
         view.refreshFromScore(api.engraving.curScore)
     }
 
-    DiapasonView {
+    FingerboardView {
         id: view
 
         anchors.fill: parent

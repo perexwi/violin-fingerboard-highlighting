@@ -11,11 +11,11 @@ MuseScore {
     id: plugin
 
     version: "0.1.0"
-    title: qsTr("Violin Diapason")
+    title: qsTr("Violin Fingerboard Highlighting")
     description: qsTr("Show the violin fingerboard and highlight the selected notes.")
     pluginType: "dialog"
     categoryCode: "composing-arranging-tools"
-    thumbnailName: "violin_diapason.png"
+    thumbnailName: "violin_fingerboard_highlighting.png"
     requiresScore: true
 
     width: Math.min(view.implicitWidth, Screen.desktopAvailableWidth - 64)
@@ -42,7 +42,7 @@ MuseScore {
         return false
     }
 
-    DiapasonView {
+    FingerboardView {
         id: view
 
         anchors.fill: parent

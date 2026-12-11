@@ -1,4 +1,4 @@
-// Violin diapason core model.
+// Violin fingerboard core model.
 // Shared by the legacy plugin and the extension form.
 // This file must stay free of QML/API globals so it can also run under Node.
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Shared violin diapason view for the legacy plugin and extension form.
+// Shared violin fingerboard view for the legacy plugin and extension form.
 
 import QtQuick
 import "violin_core.js" as Core
@@ -268,7 +268,7 @@ Rectangle {
                 anchors.right: zoomRow.left
                 anchors.rightMargin: 16
                 anchors.top: parent.top
-                text: qsTr("Violin Diapason")
+                text: qsTr("Violin Fingerboard Highlighting")
                 color: root.textColor
                 font.pixelSize: 17
                 font.bold: true

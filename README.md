@@ -1,8 +1,7 @@
-# Violin Diapason
+# Violin Fingerboard Highlighting
 
-A read-only MuseScore plugin that shows the violin fingerboard ("diapason")
-and highlights every possible string/position for the notes currently selected
-in the score.
+A read-only MuseScore plugin that shows the violin fingerboard and highlights
+every possible string/position for the notes currently selected in the score.
 
 ![Light theme](docs/screenshot-light.png)
 
@@ -40,8 +39,8 @@ Build the installable packages first:
 This creates:
 
 ```text
-dist/legacy/violin_fingering/
-dist/extension/violin_diapason/
+dist/legacy/violin-fingerboard-highlighting/
+dist/extension/violin_fingerboard_highlighting/
 ```
 
 ### Legacy plugin (MuseScore 4.7.x)
@@ -50,12 +49,12 @@ Copy the legacy package into the MuseScore plugins directory:
 
 ```bash
 mkdir -p ~/Documents/MuseScore4/Plugins
-cp -r dist/legacy/violin_fingering ~/Documents/MuseScore4/Plugins/
+cp -r dist/legacy/violin-fingerboard-highlighting ~/Documents/MuseScore4/Plugins/
 ```
 
 Restart MuseScore, open **Plugins > Manage plugins...**, find
-**Violin Diapason**, and click **Enable**. Launch it afterwards from
-**Plugins > Composing/arranging tools**.
+**Violin Fingerboard Highlighting**, and click **Enable**. Launch it afterwards
+from **Plugins > Composing/arranging tools**.
 
 ### Extension form (MuseScore 4.7.x / 5.x)
 
@@ -63,12 +62,12 @@ Copy the extension package into the extensions directory:
 
 ```bash
 mkdir -p ~/.local/share/MuseScore/MuseScore4/extensions
-cp -r dist/extension/violin_diapason ~/.local/share/MuseScore/MuseScore4/extensions/
+cp -r dist/extension/violin_fingerboard_highlighting ~/.local/share/MuseScore/MuseScore4/extensions/
 ```
 
 For MuseScore 5.x, use `MuseScore5` instead of `MuseScore4` in the path.
 
-Restart MuseScore, enable **Violin Diapason** on the **Plugins** page
+Restart MuseScore, enable **Violin Fingerboard Highlighting** on the **Plugins** page
 (**Plugins > Manage plugins...**), and launch it from
 **Plugins > Composing/arranging tools**.
 
@@ -79,7 +78,7 @@ version you use.
 ## Usage
 
 1. Open a score.
-2. Start **Violin Diapason**.
+2. Start **Violin Fingerboard Highlighting**.
 3. Select a note, a chord, several notes, or a range in the score.
 4. The fingerboard marks every matching string and semitone within about
    150 ms. Each selected pitch has its own color.
@@ -91,7 +90,6 @@ version you use.
    with the semitone columns above. The frames follow the natural notes on the
    G string, so 1st position reads A-B-C-D and each later position continues up
    the scale.
-
 8. Use the **Options** menu to show or hide the positions ladder, note names,
    semitone ruler, grid lines, and position connectors. **Reset to defaults**
    turns every layer back on.
