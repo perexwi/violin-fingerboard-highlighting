@@ -18,10 +18,14 @@ Rectangle {
     property bool showSemitoneNumbers: true
     property bool showGridLines: true
     property bool showPositionLinks: true
+    property bool singlePosition: false
+    property bool avoidOpenStrings: false
     property bool optionsOpen: false
     property bool resizeToContent: true
 
     readonly property var optionItems: [
+        { key: "singlePosition", label: qsTr("One position per note") },
+        { key: "avoidOpenStrings", label: qsTr("Avoid open strings") },
         { key: "showPositions", label: qsTr("Positions ladder") },
         { key: "showNoteNames", label: qsTr("Note names") },
         { key: "showSemitoneNumbers", label: qsTr("Semitone ruler") },
@@ -35,7 +39,9 @@ Rectangle {
     readonly property string zoomLabel: Math.round(zoom * 100) + "%"
 
     readonly property var board: Core.buildBoard(maxSemitone)
-    readonly property var selectedMap: Core.selectedCellMap(selectedNotes, maxSemitone)
+    readonly property var selectedMap: singlePosition
+        ? Core.selectedBestCellMap(selectedNotes, maxSemitone, avoidOpenStrings)
+        : Core.selectedCellMap(selectedNotes, maxSemitone)
     readonly property var unmappedNotes: Core.notesWithoutPositions(selectedNotes, maxSemitone)
     readonly property bool hasSelection: selectedNotes.length > 0
     readonly property int selectedCount: selectedNotes.length
@@ -72,7 +78,9 @@ Rectangle {
 
     readonly property string summaryText: {
         if (!hasSelection) {
-            return qsTr("Select notes in the score to mark every possible position.")
+            return singlePosition
+                    ? qsTr("Select notes to mark one position per note.")
+                    : qsTr("Select notes in the score to mark every possible position.")
         }
         var text = qsTr("Selected: ") + summaryMarkup
         if (rangeStatus !== "") {
@@ -191,6 +199,10 @@ Rectangle {
     function optionEnabled(key)
     {
         switch (key) {
+        case "singlePosition":
+            return singlePosition
+        case "avoidOpenStrings":
+            return avoidOpenStrings
         case "showPositions":
             return showPositions
         case "showNoteNames":
@@ -209,6 +221,12 @@ Rectangle {
     function setOption(key, enabled)
     {
         switch (key) {
+        case "singlePosition":
+            singlePosition = enabled
+            break
+        case "avoidOpenStrings":
+            avoidOpenStrings = enabled
+            break
         case "showPositions":
             showPositions = enabled
             break
@@ -229,6 +247,8 @@ Rectangle {
 
     function resetOptions()
     {
+        singlePosition = false
+        avoidOpenStrings = false
         showPositions = true
         showNoteNames = true
         showSemitoneNumbers = true
@@ -319,7 +339,7 @@ Rectangle {
                               ? root.accentColor : root.dividerColor
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Display options")
+                Accessible.name: qsTr("Options")
                 Accessible.checkable: true
                 Accessible.checked: root.optionsOpen
 
@@ -903,7 +923,7 @@ Rectangle {
             Text {
                 width: parent.width
                 height: 22
-                text: qsTr("Display options")
+                text: qsTr("Options")
                 color: root.mutedColor
                 font.pixelSize: 10
                 font.bold: true
@@ -919,6 +939,8 @@ Rectangle {
                     readonly property bool optionChecked:
                         root.optionEnabled(modelData.key)
 
+                    visible: modelData.key !== "avoidOpenStrings"
+                             || root.singlePosition
                     width: optionsColumn.width
                     height: 26
                     radius: 5

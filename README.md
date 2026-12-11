@@ -93,15 +93,22 @@ version you use.
 8. Use the **Options** menu to show or hide the positions ladder, note names,
    semitone ruler, grid lines, and position connectors. **Reset to defaults**
    turns every layer back on.
+9. Turn on **One position per note** to mark a single best spot for each pitch
+   instead of every match. The best spot is the one closest to the nut. With
+   **Avoid open strings** enabled, a stopped alternative is preferred when one
+   exists.
 
-![Display options](docs/screenshot-options.png)
+![One position per note](docs/screenshot-single.png)
+
+![Options](docs/screenshot-options.png)
 
 The position ladder is a reference guide. Real fingerings depend on the key,
 the string, and the musical passage.
 
 Each row is a string, and each column is a semitone above the open string.
 Position 0 is the open string. When a pitch exists in more than one place, all
-of its positions are marked.
+of its positions are marked by default; **One position per note** narrows each
+pitch to a single spot.
 
 ## How it works
 

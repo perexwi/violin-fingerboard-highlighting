@@ -156,6 +156,29 @@ function buildPositions()
     return result;
 }
 
+function bestPositionForPitch(pitch, maxSemitone, avoidOpenStrings)
+{
+    var positions = positionsForPitch(pitch, maxSemitone);
+    if (positions.length === 0) {
+        return null;
+    }
+
+    var best = null;
+    var stopped = null;
+    for (var index = 0; index < positions.length; index++) {
+        var candidate = positions[index];
+        if (best === null || candidate.semitone < best.semitone) {
+            best = candidate;
+        }
+        if (candidate.semitone > 0
+                && (stopped === null || candidate.semitone < stopped.semitone)) {
+            stopped = candidate;
+        }
+    }
+
+    return avoidOpenStrings && stopped !== null ? stopped : best;
+}
+
 function isNote(element)
 {
     return !!element && typeof element.pitch === "number";
@@ -308,6 +331,29 @@ function selectedCellMap(notes, maxSemitone)
     return map;
 }
 
+function selectedBestCellMap(notes, maxSemitone, avoidOpenStrings)
+{
+    var map = {};
+    if (!notes) {
+        return map;
+    }
+
+    for (var index = 0; index < notes.length; index++) {
+        var note = notes[index];
+        var position = bestPositionForPitch(note.pitch, maxSemitone,
+                                            avoidOpenStrings);
+        if (!position) {
+            continue;
+        }
+        map[position.string + ":" + position.semitone] = {
+            pitch: note.pitch,
+            label: note.label,
+            order: index
+        };
+    }
+    return map;
+}
+
 function selectedLabelMap(notes, maxSemitone)
 {
     var cells = selectedCellMap(notes, maxSemitone);
@@ -373,12 +419,14 @@ if (typeof module !== "undefined" && module.exports) {
         pitchName: pitchName,
         cellName: cellName,
         positionsForPitch: positionsForPitch,
+        bestPositionForPitch: bestPositionForPitch,
         buildBoard: buildBoard,
         buildPositions: buildPositions,
         collectSelectedNotes: collectSelectedNotes,
         selectionSignature: selectionSignature,
         selectedPositionMap: selectedPositionMap,
         selectedCellMap: selectedCellMap,
+        selectedBestCellMap: selectedBestCellMap,
         selectedLabelMap: selectedLabelMap,
         notesWithoutPositions: notesWithoutPositions,
         selectionLabels: selectionLabels,

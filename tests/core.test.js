@@ -118,6 +118,31 @@ test("positionsForPitch respects the range limit", () => {
     assert.deepEqual(Core.positionsForPitch(108, 30), []);
 });
 
+test("bestPositionForPitch picks the position closest to the nut", () => {
+    assert.deepEqual(Core.bestPositionForPitch(76, 30), { string: 0, semitone: 0 });
+    assert.deepEqual(Core.bestPositionForPitch(74, 30), { string: 1, semitone: 5 });
+    assert.deepEqual(Core.bestPositionForPitch(71, 30), { string: 1, semitone: 2 });
+    assert.deepEqual(Core.bestPositionForPitch(67, 30), { string: 2, semitone: 5 });
+    assert.deepEqual(Core.bestPositionForPitch(55, 30), { string: 3, semitone: 0 });
+});
+
+test("bestPositionForPitch can avoid open strings", () => {
+    assert.deepEqual(Core.bestPositionForPitch(76, 30, true),
+                     { string: 1, semitone: 7 });
+    assert.deepEqual(Core.bestPositionForPitch(69, 30, true),
+                     { string: 2, semitone: 7 });
+    assert.deepEqual(Core.bestPositionForPitch(55, 30, true),
+                     { string: 3, semitone: 0 });
+});
+
+test("bestPositionForPitch respects the range and out-of-range notes", () => {
+    assert.deepEqual(Core.bestPositionForPitch(76, 12), { string: 0, semitone: 0 });
+    assert.deepEqual(Core.bestPositionForPitch(76, 12, true),
+                     { string: 1, semitone: 7 });
+    assert.equal(Core.bestPositionForPitch(108, 30), null);
+    assert.equal(Core.bestPositionForPitch(54, 30), null);
+});
+
 test("pitch names use concert octave numbers", () => {
     assert.equal(Core.noteName(60), "C4");
     assert.equal(Core.noteName(61), "C♯4");
@@ -241,6 +266,35 @@ test("selectedCellMap labels every occurrence with pitch and order", () => {
     assert.deepEqual(map["2:2"], { pitch: 64, label: "E4", order: 1 });
     assert.deepEqual(map["3:9"], { pitch: 64, label: "E4", order: 1 });
     assert.deepEqual(Core.selectedCellMap(null, 30), {});
+});
+
+test("selectedBestCellMap marks one cell per note", () => {
+    const notes = [
+        { pitch: 67, label: "G4" },
+        { pitch: 71, label: "B4" },
+        { pitch: 74, label: "D5" },
+        { pitch: 76, label: "E5" }
+    ];
+    const map = Core.selectedBestCellMap(notes, 30);
+
+    assert.deepEqual(Object.keys(map).sort(),
+                     ["0:0", "1:2", "1:5", "2:5"]);
+    assert.deepEqual(map["2:5"], { pitch: 67, label: "G4", order: 0 });
+    assert.deepEqual(map["1:2"], { pitch: 71, label: "B4", order: 1 });
+    assert.deepEqual(map["1:5"], { pitch: 74, label: "D5", order: 2 });
+    assert.deepEqual(map["0:0"], { pitch: 76, label: "E5", order: 3 });
+    assert.deepEqual(Core.selectedBestCellMap(null, 30), {});
+});
+
+test("selectedBestCellMap avoids open strings and skips unmapped notes", () => {
+    const notes = [
+        { pitch: 76, label: "E5" },
+        { pitch: 108, label: "C8" }
+    ];
+    const map = Core.selectedBestCellMap(notes, 30, true);
+
+    assert.deepEqual(Object.keys(map), ["1:7"]);
+    assert.deepEqual(map["1:7"], { pitch: 76, label: "E5", order: 0 });
 });
 
 test("notesWithoutPositions reports notes outside the range", () => {
