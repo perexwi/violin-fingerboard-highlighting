@@ -22,6 +22,7 @@ Rectangle {
     property bool avoidOpenStrings: false
     property bool optionsOpen: false
     property bool resizeToContent: true
+    readonly property var hostWindow: Window.window
 
     readonly property var optionItems: [
         { key: "singlePosition", label: qsTr("One position per note") },
@@ -184,6 +185,47 @@ Rectangle {
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
+    }
+
+    // MuseScore hosts plugin and extension views in a dialog whose minimum
+    // and maximum size are fixed to the content size. Loosen those hints so
+    // the window manager can resize the dialog; the view reflows and the
+    // fingerboard scrolls horizontally when it becomes narrow.
+    function enableWindowResizing()
+    {
+        var win = Window.window
+        if (!win) {
+            return false
+        }
+        win.minimumWidth = 480
+        win.minimumHeight = Math.max(320, Math.round(implicitHeight))
+        win.maximumWidth = 16777215
+        win.maximumHeight = 16777215
+        return true
+    }
+
+    Component.onCompleted: Qt.callLater(enableWindowResizing)
+
+    Connections {
+        target: hostWindow
+
+        function onVisibleChanged() {
+            if (hostWindow && hostWindow.visible) {
+                Qt.callLater(enableWindowResizing)
+            }
+        }
+    }
+
+    onImplicitWidthChanged: {
+        if (Window.window && Window.window.visible) {
+            Qt.callLater(enableWindowResizing)
+        }
+    }
+
+    onImplicitHeightChanged: {
+        if (Window.window && Window.window.visible) {
+            Qt.callLater(enableWindowResizing)
+        }
     }
 
     function zoomIn()

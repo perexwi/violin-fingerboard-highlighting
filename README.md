@@ -24,7 +24,8 @@ every possible string/position for the notes currently selected in the score.
   numbers 1-4 aligned to the semitone grid.
 - An Options menu that toggles the positions ladder, note names, semitone
   ruler, grid lines, and position connectors.
-- Horizontal scrolling when the panel is narrower than the fingerboard.
+- A resizable window with horizontal scrolling when the panel is narrower
+  than the fingerboard.
 - Light and dark themes.
 - Does not modify the score and never creates undo history.
 

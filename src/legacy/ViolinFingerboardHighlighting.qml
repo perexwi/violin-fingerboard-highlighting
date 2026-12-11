@@ -18,8 +18,15 @@ MuseScore {
     thumbnailName: "violin_fingerboard_highlighting.png"
     requiresScore: true
 
-    width: Math.min(view.implicitWidth, Screen.desktopAvailableWidth - 64)
-    height: view.implicitHeight
+    // Follow the host dialog once it is visible so the view fills the
+    // window when the user resizes it. Before that, use the content size
+    // to let MuseScore size the dialog.
+    readonly property bool hostVisible: Window.window ? Window.window.visible : false
+
+    width: hostVisible
+           ? Window.window.width
+           : Math.min(view.implicitWidth, Screen.desktopAvailableWidth - 64)
+    height: hostVisible ? Window.window.height : view.implicitHeight
 
     // The window background can be transparent for hosted dialogs, so prefer
     // the theme-colored viewer rectangle around the plugin.

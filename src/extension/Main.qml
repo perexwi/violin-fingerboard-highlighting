@@ -15,6 +15,13 @@ ExtensionBlank {
     implicitHeight: view.implicitHeight
     color: api.theme.backgroundPrimaryColor
 
+    // Follow the host dialog once it is visible so the view fills the
+    // window when the user resizes it.
+    readonly property bool hostVisible: Window.window ? Window.window.visible : false
+
+    width: hostVisible ? Window.window.width : implicitWidth
+    height: hostVisible ? Window.window.height : implicitHeight
+
     function refresh() {
         view.refreshFromScore(api.engraving.curScore)
     }
@@ -24,6 +31,10 @@ ExtensionBlank {
 
         anchors.fill: parent
         darkMode: api.theme.isDark
+        // Keep the panel height steady across display-option changes. The
+        // host resizes its dialog to the content's implicit size whenever
+        // that changes, which would otherwise undo a user's window resize.
+        resizeToContent: false
     }
 
     Timer {
