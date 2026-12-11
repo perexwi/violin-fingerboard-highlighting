@@ -23,6 +23,8 @@ in the score.
 - Zoom in and zoom out buttons for the fingerboard.
 - A reference Positions ladder for 1st through 7th position, with finger
   numbers 1-4 aligned to the semitone grid.
+- An Options menu that toggles the positions ladder, note names, semitone
+  ruler, grid lines, and position connectors.
 - Horizontal scrolling when the panel is narrower than the fingerboard.
 - Light and dark themes.
 - Does not modify the score and never creates undo history.
@@ -89,6 +91,12 @@ version you use.
    with the semitone columns above. The frames follow the natural notes on the
    G string, so 1st position reads A-B-C-D and each later position continues up
    the scale.
+
+8. Use the **Options** menu to show or hide the positions ladder, note names,
+   semitone ruler, grid lines, and position connectors. **Reset to defaults**
+   turns every layer back on.
+
+![Display options](docs/screenshot-options.png)
 
 The position ladder is a reference guide. Real fingerings depend on the key,
 the string, and the musical passage.

@@ -13,6 +13,22 @@ Rectangle {
     property string lastSignature: ""
     property real zoom: 1.0
 
+    property bool showPositions: true
+    property bool showNoteNames: true
+    property bool showSemitoneNumbers: true
+    property bool showGridLines: true
+    property bool showPositionLinks: true
+    property bool optionsOpen: false
+    property bool resizeToContent: true
+
+    readonly property var optionItems: [
+        { key: "showPositions", label: qsTr("Positions ladder") },
+        { key: "showNoteNames", label: qsTr("Note names") },
+        { key: "showSemitoneNumbers", label: qsTr("Semitone ruler") },
+        { key: "showGridLines", label: qsTr("Grid lines") },
+        { key: "showPositionLinks", label: qsTr("Position connectors") }
+    ]
+
     readonly property real minZoom: 0.75
     readonly property real maxZoom: 2.0
     readonly property real zoomStep: 0.25
@@ -90,9 +106,13 @@ Rectangle {
     readonly property int positionRowHeight: 24
     readonly property int positionHeaderHeight: 16
     readonly property int positionGap: 8
-    readonly property int positionAreaHeight:
+    readonly property int fullPositionAreaHeight:
         positionGap + positionHeaderHeight
         + positionRows.length * positionRowHeight
+    readonly property int positionAreaHeight:
+        showPositions ? fullPositionAreaHeight : 0
+    readonly property int cardPositionAreaHeight:
+        resizeToContent ? positionAreaHeight : fullPositionAreaHeight
 
     readonly property int cellFontSize: Math.max(7, Math.round(9 * zoom))
     readonly property int guideFontSize: Math.max(7, Math.round(8 * zoom))
@@ -109,7 +129,7 @@ Rectangle {
 
     implicitWidth: 990
     implicitHeight: 14 + 86 + 10 + cardPadding * 2 + boardHeight
-                    + positionAreaHeight + 8 + 16 + 14
+                    + cardPositionAreaHeight + 8 + 16 + 14
 
     readonly property color backgroundColor: darkMode ? "#1b1b1d" : "#f4f1ec"
     readonly property color panelColor: darkMode ? "#242426" : "#ffffff"
@@ -166,6 +186,54 @@ Rectangle {
     function zoomOut()
     {
         zoom = Math.max(minZoom, Math.round((zoom - zoomStep) * 100) / 100)
+    }
+
+    function optionEnabled(key)
+    {
+        switch (key) {
+        case "showPositions":
+            return showPositions
+        case "showNoteNames":
+            return showNoteNames
+        case "showSemitoneNumbers":
+            return showSemitoneNumbers
+        case "showGridLines":
+            return showGridLines
+        case "showPositionLinks":
+            return showPositionLinks
+        default:
+            return false
+        }
+    }
+
+    function setOption(key, enabled)
+    {
+        switch (key) {
+        case "showPositions":
+            showPositions = enabled
+            break
+        case "showNoteNames":
+            showNoteNames = enabled
+            break
+        case "showSemitoneNumbers":
+            showSemitoneNumbers = enabled
+            break
+        case "showGridLines":
+            showGridLines = enabled
+            break
+        case "showPositionLinks":
+            showPositionLinks = enabled
+            break
+        }
+    }
+
+    function resetOptions()
+    {
+        showPositions = true
+        showNoteNames = true
+        showSemitoneNumbers = true
+        showGridLines = true
+        showPositionLinks = true
     }
 
     function refreshFromScore(score) {
@@ -232,6 +300,51 @@ Rectangle {
                 color: root.hasSelection ? root.textColor : root.mutedColor
                 font.pixelSize: 12
                 elide: Text.ElideRight
+            }
+
+            Rectangle {
+                id: optionsButton
+
+                anchors.top: parent.top
+                anchors.right: parent.right
+                width: optionsButtonLabel.implicitWidth + 20
+                height: 24
+                radius: 12
+                color: root.optionsOpen
+                       ? root.accentColor
+                       : (optionsMouse.containsMouse
+                          ? root.rangeHoverColor : "transparent")
+                border.width: 1
+                border.color: root.optionsOpen
+                              ? root.accentColor : root.dividerColor
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Display options")
+                Accessible.checkable: true
+                Accessible.checked: root.optionsOpen
+
+                Text {
+                    id: optionsButtonLabel
+
+                    anchors.centerIn: parent
+                    text: qsTr("Options")
+                    color: root.optionsOpen ? root.accentTextColor : root.textColor
+                    font.pixelSize: 11
+                    font.bold: root.optionsOpen
+                }
+
+                MouseArea {
+                    id: optionsMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.optionsOpen = !root.optionsOpen
+                }
+
+                Keys.onSpacePressed: root.optionsOpen = !root.optionsOpen
+                Keys.onReturnPressed: root.optionsOpen = !root.optionsOpen
+                Keys.onEscapePressed: root.optionsOpen = false
             }
 
             Row {
@@ -335,7 +448,8 @@ Rectangle {
                 id: rangeRow
 
                 anchors.top: parent.top
-                anchors.right: parent.right
+                anchors.right: optionsButton.left
+                anchors.rightMargin: 10
                 spacing: 4
 
                 Item {
@@ -405,7 +519,8 @@ Rectangle {
         x: 14
         y: headerCard.y + headerCard.height + 10
         width: root.width - 28
-        height: root.cardPadding * 2 + root.boardHeight + root.positionAreaHeight
+        height: root.cardPadding * 2 + root.boardHeight
+                + root.cardPositionAreaHeight
         radius: 10
         color: root.boardColor
         border.width: 1
@@ -419,10 +534,20 @@ Rectangle {
             clip: true
 
             Rectangle {
+                visible: root.showPositions
                 y: root.boardHeight + root.positionGap / 2
                 width: parent.width
                 height: 1
                 color: root.boardBorderColor
+            }
+
+            Text {
+                visible: !root.showPositions && !root.resizeToContent
+                x: (parent.width - width) / 2
+                y: root.boardHeight + root.fullPositionAreaHeight / 2 - height / 2
+                text: qsTr("Positions hidden")
+                color: root.boardFaintColor
+                font.pixelSize: 11
             }
 
             Column {
@@ -457,12 +582,13 @@ Rectangle {
 
                 Item {
                     width: 1
-                    height: root.positionGap
+                    height: root.showPositions ? root.positionGap : 0
                 }
 
                 Item {
+                    visible: root.showPositions
                     width: stringLabels.width
-                    height: root.positionHeaderHeight
+                    height: root.showPositions ? root.positionHeaderHeight : 0
 
                     Text {
                         width: parent.width
@@ -480,8 +606,9 @@ Rectangle {
                     delegate: Item {
                         property var positionData: modelData
 
+                        visible: root.showPositions
                         width: stringLabels.width
-                        height: root.positionRowHeight
+                        height: root.showPositions ? root.positionRowHeight : 0
 
                         Text {
                             width: parent.width
@@ -519,6 +646,7 @@ Rectangle {
                     width: root.boardWidth
 
                     Row {
+                        visible: root.showSemitoneNumbers
                         width: boardColumn.width
                         height: root.headerRowHeight
 
@@ -590,6 +718,7 @@ Rectangle {
                                         height: root.rowHeight
 
                                         Rectangle {
+                                            visible: root.showGridLines
                                             width: 1
                                             height: parent.height
                                             color: root.gridColor
@@ -600,7 +729,8 @@ Rectangle {
                                             text: boardCell.cellData.name
                                             color: root.boardMutedColor
                                             font.pixelSize: root.cellFontSize
-                                            visible: boardCell.markLabel === ""
+                                            visible: root.showNoteNames
+                                                     && boardCell.markLabel === ""
                                         }
 
                                         Rectangle {
@@ -636,12 +766,12 @@ Rectangle {
 
                     Item {
                         width: 1
-                        height: root.positionGap
+                        height: root.showPositions ? root.positionGap : 0
                     }
 
                     Item {
                         width: 1
-                        height: root.positionHeaderHeight
+                        height: root.showPositions ? root.positionHeaderHeight : 0
                     }
 
                     Repeater {
@@ -651,6 +781,7 @@ Rectangle {
                             id: positionRow
 
                             property var positionData: modelData
+                            visible: root.showPositions
                             readonly property var visibleFingers: {
                                 var result = []
                                 for (var fingerIndex = 0;
@@ -679,7 +810,8 @@ Rectangle {
                             opacity: positionData.fingers[0] <= root.maxSemitone ? 1 : 0.35
 
                             Rectangle {
-                                visible: positionRow.visibleFingers.length > 1
+                                visible: root.showPositionLinks
+                                         && positionRow.visibleFingers.length > 1
                                 x: positionRow.firstCenter
                                 y: (parent.height - height) / 2
                                 width: Math.max(0, positionRow.lastCenter - positionRow.firstCenter)
@@ -738,5 +870,160 @@ Rectangle {
         font.pixelSize: 10
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        visible: root.optionsOpen
+        onClicked: root.optionsOpen = false
+    }
+
+    Rectangle {
+        id: optionsPopup
+
+        visible: root.optionsOpen
+        x: root.width - width - 26
+        y: headerCard.y + headerCard.height - 2
+        width: 224
+        height: optionsColumn.implicitHeight + 20
+        radius: 10
+        color: root.panelColor
+        border.width: 1
+        border.color: root.dividerColor
+        z: 20
+
+        Column {
+            id: optionsColumn
+
+            x: 10
+            y: 10
+            width: parent.width - 20
+            spacing: 2
+
+            Text {
+                width: parent.width
+                height: 22
+                text: qsTr("Display options")
+                color: root.mutedColor
+                font.pixelSize: 10
+                font.bold: true
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Repeater {
+                model: root.optionItems
+
+                delegate: Rectangle {
+                    id: optionRow
+
+                    readonly property bool optionChecked:
+                        root.optionEnabled(modelData.key)
+
+                    width: optionsColumn.width
+                    height: 26
+                    radius: 5
+                    color: optionMouse.containsMouse
+                           ? root.rangeHoverColor : "transparent"
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: modelData.label
+                    Accessible.checked: optionChecked
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
+                        anchors.right: optionBox.left
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.label
+                        color: root.textColor
+                        font.pixelSize: 11
+                        elide: Text.ElideRight
+                    }
+
+                    Rectangle {
+                        id: optionBox
+
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 14
+                        height: 14
+                        radius: 3
+                        color: optionRow.optionChecked
+                               ? root.accentColor : "transparent"
+                        border.width: 1
+                        border.color: optionRow.optionChecked
+                                      ? root.accentColor : root.dividerColor
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: optionRow.optionChecked
+                            text: "✓"
+                            color: root.accentTextColor
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    MouseArea {
+                        id: optionMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            optionRow.forceActiveFocus()
+                            root.setOption(modelData.key, !optionRow.optionChecked)
+                        }
+                    }
+
+                    Keys.onSpacePressed:
+                        root.setOption(modelData.key, !optionRow.optionChecked)
+                    Keys.onReturnPressed:
+                        root.setOption(modelData.key, !optionRow.optionChecked)
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: root.dividerColor
+            }
+
+            Rectangle {
+                id: resetRow
+
+                width: optionsColumn.width
+                height: 26
+                radius: 5
+                color: resetMouse.containsMouse
+                       ? root.rangeHoverColor : "transparent"
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Reset display options")
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Reset to defaults")
+                    color: root.mutedColor
+                    font.pixelSize: 11
+                }
+
+                MouseArea {
+                    id: resetMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.resetOptions()
+                }
+
+                Keys.onSpacePressed: root.resetOptions()
+                Keys.onReturnPressed: root.resetOptions()
+            }
+        }
     }
 }

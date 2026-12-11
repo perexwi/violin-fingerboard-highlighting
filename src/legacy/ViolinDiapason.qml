@@ -47,6 +47,9 @@ MuseScore {
 
         anchors.fill: parent
         darkMode: plugin.darkMode
+        // MuseScore does not resize a legacy dialog after it is created, so
+        // keep the panel height steady and leave a placeholder in the gap.
+        resizeToContent: false
     }
 
     Timer {
