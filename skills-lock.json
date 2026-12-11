@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "find-skills": {
+      "commit": "d6a9216cb6f70efaec9906aa923dd4a3d4b1f5a3",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "qt-qml": {
+      "commit": "6b14b705c2cda548cf7d40d0473320ffea5bb642",
+      "computedHash": "784148bfd5e8d913fddc4e145d9e1fcfbf1073ce4f006b77b7b87128060642ea",
+      "skillPath": "skills/qt-qml/SKILL.md",
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
