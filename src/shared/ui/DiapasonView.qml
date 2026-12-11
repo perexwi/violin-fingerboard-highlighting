@@ -7,21 +7,23 @@ import "violin_core.js" as Core
 Rectangle {
     id: root
 
-    implicitWidth: 990
-    implicitHeight: 322
-
     property int maxSemitone: 30
     property var selectedNotes: []
     property bool darkMode: false
     property string lastSignature: ""
+    property real zoom: 1.0
+
+    readonly property real minZoom: 0.75
+    readonly property real maxZoom: 2.0
+    readonly property real zoomStep: 0.25
+    readonly property string zoomLabel: Math.round(zoom * 100) + "%"
 
     readonly property var board: Core.buildBoard(maxSemitone)
-    readonly property var selectedMap: Core.selectedLabelMap(selectedNotes, maxSemitone)
+    readonly property var selectedMap: Core.selectedCellMap(selectedNotes, maxSemitone)
     readonly property var unmappedNotes: Core.notesWithoutPositions(selectedNotes, maxSemitone)
     readonly property bool hasSelection: selectedNotes.length > 0
     readonly property int selectedCount: selectedNotes.length
     readonly property int highlightedCount: Object.keys(selectedMap).length
-    readonly property string selectedSummary: Core.selectionLabels(selectedNotes, 8)
     readonly property string tuningText: qsTr("Tuning: G3 · D4 · A4 · E5")
     readonly property var rangeOptions: [12, 24, 30]
 
@@ -35,11 +37,28 @@ Rectangle {
         return qsTr("%1 notes are outside this range").arg(unmappedNotes.length)
     }
 
+    readonly property string summaryMarkup: {
+        if (!hasSelection) {
+            return ""
+        }
+        var parts = []
+        var count = Math.min(selectedNotes.length, 8)
+        for (var index = 0; index < count; index++) {
+            parts.push("<font color=\"" + noteColor(index) + "\"><b>"
+                       + escapeHtml(selectedNotes[index].label) + "</b></font>")
+        }
+        var text = parts.join(", ")
+        if (count < selectedNotes.length) {
+            text += " …"
+        }
+        return text
+    }
+
     readonly property string summaryText: {
         if (!hasSelection) {
             return qsTr("Select notes in the score to mark every possible position.")
         }
-        var text = qsTr("Selected: %1").arg(selectedSummary)
+        var text = qsTr("Selected: ") + summaryMarkup
         if (rangeStatus !== "") {
             text += "  ·  " + rangeStatus
         }
@@ -57,15 +76,24 @@ Rectangle {
                 .arg(highlightedCount).arg(positionWord)
     }
 
-    readonly property int cellWidth: 28
+    readonly property int cellWidth: Math.round(28 * zoom)
     readonly property int rowHeight: 32
     readonly property int headerRowHeight: 22
-    readonly property int labelWidth: 54
-    readonly property int nutWidth: 8
+    readonly property int labelWidth: Math.round(54 * zoom)
+    readonly property int nutWidth: Math.max(6, Math.round(8 * zoom))
     readonly property int boardGap: 8
     readonly property int cardPadding: 12
     readonly property int boardWidth: nutWidth + (maxSemitone + 1) * cellWidth
     readonly property int boardHeight: headerRowHeight + 4 * rowHeight
+
+    readonly property int cellFontSize: Math.max(7, Math.round(9 * zoom))
+    readonly property int guideFontSize: Math.max(7, Math.round(8 * zoom))
+    readonly property int stringFontSize: Math.max(9, Math.round(12 * zoom))
+    readonly property int pillHeight: Math.min(rowHeight - 6,
+                                               Math.max(14, Math.round(19 * zoom)))
+
+    implicitWidth: 990
+    implicitHeight: 322
 
     readonly property color backgroundColor: darkMode ? "#1b1b1d" : "#f4f1ec"
     readonly property color panelColor: darkMode ? "#242426" : "#ffffff"
@@ -84,7 +112,45 @@ Rectangle {
     readonly property color gridColor: Qt.rgba(1.0, 1.0, 1.0, 0.07)
     readonly property color nutColor: darkMode ? "#d8cbb8" : "#e8dcc8"
 
+    readonly property var noteColors: darkMode
+        ? ["#f0b64b", "#67c9e8", "#c79bf2", "#7ed957",
+           "#ff8a7a", "#ffd166", "#8ab4f8", "#f48fb1"]
+        : ["#a64b14", "#1f6f8b", "#7a3e9d", "#2e7d32",
+           "#b3261e", "#8a6d00", "#005a9c", "#9c1c6b"]
+
     color: backgroundColor
+
+    function noteColor(index)
+    {
+        var colors = noteColors
+        if (!colors || colors.length === 0) {
+            return accentColor
+        }
+        return colors[((index % colors.length) + colors.length) % colors.length]
+    }
+
+    function noteTextColor(index)
+    {
+        return darkMode ? "#241a0c" : "#ffffff"
+    }
+
+    function escapeHtml(value)
+    {
+        return String(value === undefined ? "" : value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+    }
+
+    function zoomIn()
+    {
+        zoom = Math.min(maxZoom, Math.round((zoom + zoomStep) * 100) / 100)
+    }
+
+    function zoomOut()
+    {
+        zoom = Math.max(minZoom, Math.round((zoom - zoomStep) * 100) / 100)
+    }
 
     function refreshFromScore(score) {
         var result = Core.collectSelectedNotes(score)
@@ -115,7 +181,7 @@ Rectangle {
                 id: titleText
 
                 anchors.left: parent.left
-                anchors.right: rangeRow.left
+                anchors.right: zoomRow.left
                 anchors.rightMargin: 16
                 anchors.top: parent.top
                 text: qsTr("Violin Diapason")
@@ -146,9 +212,107 @@ Rectangle {
                 anchors.top: tuningText.bottom
                 anchors.topMargin: 7
                 text: root.summaryText
+                textFormat: Text.StyledText
                 color: root.hasSelection ? root.textColor : root.mutedColor
                 font.pixelSize: 12
                 elide: Text.ElideRight
+            }
+
+            Row {
+                id: zoomRow
+
+                anchors.top: parent.top
+                anchors.right: rangeRow.left
+                anchors.rightMargin: 12
+                spacing: 4
+
+                Rectangle {
+                    id: zoomOutButton
+
+                    width: 24
+                    height: 24
+                    radius: 12
+                    readonly property bool canZoom: root.zoom > root.minZoom
+                    color: zoomOutMouse.containsMouse && canZoom
+                           ? root.rangeHoverColor : "transparent"
+                    border.width: 1
+                    border.color: root.dividerColor
+                    opacity: canZoom ? 1 : 0.35
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Zoom out")
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "−"
+                        color: root.textColor
+                        font.pixelSize: 15
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: zoomOutMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: zoomOutButton.canZoom
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.zoomOut()
+                    }
+
+                    Keys.onSpacePressed: if (zoomOutButton.canZoom) root.zoomOut()
+                    Keys.onReturnPressed: if (zoomOutButton.canZoom) root.zoomOut()
+                }
+
+                Item {
+                    width: 42
+                    height: 24
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: root.zoomLabel
+                        color: root.mutedColor
+                        font.pixelSize: 11
+                    }
+                }
+
+                Rectangle {
+                    id: zoomInButton
+
+                    width: 24
+                    height: 24
+                    radius: 12
+                    readonly property bool canZoom: root.zoom < root.maxZoom
+                    color: zoomInMouse.containsMouse && canZoom
+                           ? root.rangeHoverColor : "transparent"
+                    border.width: 1
+                    border.color: root.dividerColor
+                    opacity: canZoom ? 1 : 0.35
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Zoom in")
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "+"
+                        color: root.textColor
+                        font.pixelSize: 15
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: zoomInMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: zoomInButton.canZoom
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.zoomIn()
+                    }
+
+                    Keys.onSpacePressed: if (zoomInButton.canZoom) root.zoomIn()
+                    Keys.onReturnPressed: if (zoomInButton.canZoom) root.zoomIn()
+                }
             }
 
             Row {
@@ -236,6 +400,7 @@ Rectangle {
 
             anchors.fill: parent
             anchors.margins: root.cardPadding
+            clip: true
 
             Column {
                 id: stringLabels
@@ -261,7 +426,7 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             text: rowData.label
                             color: root.boardTextColor
-                            font.pixelSize: 12
+                            font.pixelSize: root.stringFontSize
                             font.bold: true
                         }
                     }
@@ -304,7 +469,7 @@ Rectangle {
                                 height: root.headerRowHeight
                                 text: modelData
                                 color: root.boardFaintColor
-                                font.pixelSize: 8
+                                font.pixelSize: root.guideFontSize
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
                             }
@@ -340,10 +505,20 @@ Rectangle {
                                         id: boardCell
 
                                         property var cellData: modelData
-                                        readonly property string markLabel: {
+                                        readonly property var markData: {
                                             var key = cellData.string + ":" + cellData.semitone
-                                            return root.selectedMap[key] || ""
+                                            return root.selectedMap[key] || null
                                         }
+                                        readonly property string markLabel: markData
+                                                                             ? markData.label
+                                                                             : ""
+                                        readonly property int markOrder: markData
+                                                                         ? markData.order
+                                                                         : -1
+                                        readonly property color markColor:
+                                            root.noteColor(Math.max(0, markOrder))
+                                        readonly property color markTextColor:
+                                            root.noteTextColor(Math.max(0, markOrder))
 
                                         width: root.cellWidth
                                         height: root.rowHeight
@@ -358,7 +533,7 @@ Rectangle {
                                             anchors.centerIn: parent
                                             text: boardCell.cellData.name
                                             color: root.boardMutedColor
-                                            font.pixelSize: 9
+                                            font.pixelSize: root.cellFontSize
                                             visible: boardCell.markLabel === ""
                                         }
 
@@ -367,10 +542,11 @@ Rectangle {
 
                                             anchors.centerIn: parent
                                             width: Math.min(parent.width - 4,
-                                                            pillLabel.implicitWidth + 8)
-                                            height: 19
-                                            radius: 9.5
-                                            color: root.accentColor
+                                                            pillLabel.implicitWidth
+                                                            + Math.round(8 * root.zoom))
+                                            height: root.pillHeight
+                                            radius: height / 2
+                                            color: boardCell.markColor
                                             visible: boardCell.markLabel !== ""
 
                                             Text {
@@ -379,8 +555,8 @@ Rectangle {
                                                 anchors.centerIn: parent
                                                 width: parent.width - 4
                                                 text: boardCell.markLabel
-                                                color: root.accentTextColor
-                                                font.pixelSize: 9
+                                                color: boardCell.markTextColor
+                                                font.pixelSize: root.cellFontSize
                                                 font.bold: true
                                                 horizontalAlignment: Text.AlignHCenter
                                                 elide: Text.ElideRight
@@ -391,15 +567,15 @@ Rectangle {
                             }
                         }
                     }
+                }
 
-                    Rectangle {
-                        x: 0
-                        y: root.headerRowHeight
-                        width: root.nutWidth
-                        height: 4 * root.rowHeight
-                        radius: 2
-                        color: root.nutColor
-                    }
+                Rectangle {
+                    x: 0
+                    y: root.headerRowHeight
+                    width: root.nutWidth
+                    height: 4 * root.rowHeight
+                    radius: 2
+                    color: root.nutColor
                 }
             }
         }

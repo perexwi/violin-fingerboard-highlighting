@@ -14,10 +14,13 @@ in the score.
 - One cell per semitone, with a visible nut and string labels.
 - Highlights every possible position for each selected pitch, including
   duplicate pitches that appear on more than one string.
+- Gives each selected pitch its own color, so several notes sharing a string
+  stay easy to tell apart.
 - Supports a single note, multiple notes, a chord, or a range selection.
 - Preserves the selected note's enharmonic spelling (for example A-flat rather
   than G-sharp) in the highlight labels.
 - Range selector for 12, 24, or 30 semitones.
+- Zoom in and zoom out buttons for the fingerboard.
 - Horizontal scrolling when the panel is narrower than the fingerboard.
 - Light and dark themes.
 - Does not modify the score and never creates undo history.
@@ -75,8 +78,10 @@ version you use.
 2. Start **Violin Diapason**.
 3. Select a note, a chord, several notes, or a range in the score.
 4. The fingerboard marks every matching string and semitone within about
-   150 ms.
+   150 ms. Each selected pitch has its own color.
 5. Use the **Range** buttons to show 12, 24, or 30 semitones.
+6. Use the **−** and **+** buttons to zoom the fingerboard out or in. Zooming
+   changes the semitone spacing and label size; all four strings stay visible.
 
 Each row is a string, and each column is a semitone above the open string.
 Position 0 is the open string. When a pitch exists in more than one place, all

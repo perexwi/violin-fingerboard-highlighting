@@ -190,6 +190,20 @@ test("selectedLabelMap labels every occurrence of each pitch", () => {
     assert.equal(map["3:9"], "E4");
 });
 
+test("selectedCellMap labels every occurrence with pitch and order", () => {
+    const notes = [
+        { pitch: 67, label: "G4" },
+        { pitch: 64, label: "E4" }
+    ];
+    const map = Core.selectedCellMap(notes, 30);
+
+    assert.deepEqual(map["2:5"], { pitch: 67, label: "G4", order: 0 });
+    assert.deepEqual(map["3:12"], { pitch: 67, label: "G4", order: 0 });
+    assert.deepEqual(map["2:2"], { pitch: 64, label: "E4", order: 1 });
+    assert.deepEqual(map["3:9"], { pitch: 64, label: "E4", order: 1 });
+    assert.deepEqual(Core.selectedCellMap(null, 30), {});
+});
+
 test("notesWithoutPositions reports notes outside the range", () => {
     const outside = Core.notesWithoutPositions([
         { pitch: 67, label: "G4" },

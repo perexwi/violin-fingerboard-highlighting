@@ -238,7 +238,7 @@ function selectedPositionMap(pitches, maxSemitone)
     return map;
 }
 
-function selectedLabelMap(notes, maxSemitone)
+function selectedCellMap(notes, maxSemitone)
 {
     var map = {};
     if (!notes) {
@@ -252,9 +252,24 @@ function selectedLabelMap(notes, maxSemitone)
             var position = positions[positionIndex];
             var key = position.string + ":" + position.semitone;
             if (!map[key]) {
-                map[key] = note.label;
+                map[key] = {
+                    pitch: note.pitch,
+                    label: note.label,
+                    order: index
+                };
             }
         }
+    }
+    return map;
+}
+
+function selectedLabelMap(notes, maxSemitone)
+{
+    var cells = selectedCellMap(notes, maxSemitone);
+    var map = {};
+    var keys = Object.keys(cells);
+    for (var index = 0; index < keys.length; index++) {
+        map[keys[index]] = cells[keys[index]].label;
     }
     return map;
 }
@@ -317,6 +332,7 @@ if (typeof module !== "undefined" && module.exports) {
         collectSelectedNotes: collectSelectedNotes,
         selectionSignature: selectionSignature,
         selectedPositionMap: selectedPositionMap,
+        selectedCellMap: selectedCellMap,
         selectedLabelMap: selectedLabelMap,
         notesWithoutPositions: notesWithoutPositions,
         selectionLabels: selectionLabels,
