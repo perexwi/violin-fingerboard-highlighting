@@ -124,7 +124,7 @@ Rectangle {
     readonly property color boardTextColor: "#f4ead9"
     readonly property color boardMutedColor: Qt.rgba(0.96, 0.90, 0.81, 0.55)
     readonly property color boardFaintColor: Qt.rgba(0.96, 0.90, 0.81, 0.30)
-    readonly property color stringLineColor: Qt.rgba(0.85, 0.78, 0.68, 0.55)
+    readonly property color stringLineColor: Qt.rgba(0.85, 0.78, 0.68, 0.10)
     readonly property color gridColor: Qt.rgba(1.0, 1.0, 1.0, 0.07)
     readonly property color nutColor: darkMode ? "#d8cbb8" : "#e8dcc8"
 
