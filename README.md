@@ -1,0 +1,134 @@
+# Violin Diapason
+
+A read-only MuseScore plugin that shows the violin fingerboard ("diapason")
+and highlights every possible string/position for the notes currently selected
+in the score.
+
+![Light theme](docs/screenshot-light.png)
+
+![Dark theme](docs/screenshot-dark.png)
+
+## Features
+
+- Shows all four violin strings: G3, D4, A4, E5.
+- One cell per semitone, with a visible nut and string labels.
+- Highlights every possible position for each selected pitch, including
+  duplicate pitches that appear on more than one string.
+- Supports a single note, multiple notes, a chord, or a range selection.
+- Preserves the selected note's enharmonic spelling (for example A-flat rather
+  than G-sharp) in the highlight labels.
+- Range selector for 12, 24, or 30 semitones.
+- Horizontal scrolling when the panel is narrower than the fingerboard.
+- Light and dark themes.
+- Does not modify the score and never creates undo history.
+
+## Installation
+
+Build the installable packages first:
+
+```bash
+./tools/package.sh
+```
+
+This creates:
+
+```text
+dist/legacy/violin_fingering/
+dist/extension/violin_diapason/
+```
+
+### Legacy plugin (MuseScore 4.7.x)
+
+Copy the legacy package into the MuseScore plugins directory:
+
+```bash
+mkdir -p ~/Documents/MuseScore4/Plugins
+cp -r dist/legacy/violin_fingering ~/Documents/MuseScore4/Plugins/
+```
+
+Restart MuseScore, then enable and launch **Violin Diapason** from
+**Home > Plugins** or the **Plugins** menu.
+
+### Extension form (MuseScore 4.7.x / 5.x)
+
+Copy the extension package into the extensions directory:
+
+```bash
+mkdir -p ~/.local/share/MuseScore/MuseScore4/extensions
+cp -r dist/extension/violin_diapason ~/.local/share/MuseScore/MuseScore4/extensions/
+```
+
+For MuseScore 5.x, use `MuseScore5` instead of `MuseScore4` in the path.
+
+Restart MuseScore and launch **Violin Diapason** from the extensions list or
+the **Plugins** menu.
+
+## Usage
+
+1. Open a score.
+2. Start **Violin Diapason**.
+3. Select a note, a chord, several notes, or a range in the score.
+4. The fingerboard marks every matching string and semitone within about
+   150 ms.
+5. Use the **Range** buttons to show 12, 24, or 30 semitones.
+
+Each row is a string, and each column is a semitone above the open string.
+Position 0 is the open string. When a pitch exists in more than one place, all
+of its positions are marked.
+
+## How it works
+
+The plugin uses the shared `src/shared/ui/violin_core.js` model to:
+
+- map MIDI pitches to string/semitone positions;
+- read notes, chords, and range selections from the score;
+- expand a selected note to the other notes of its chord;
+- deduplicate pitches and keep the MuseScore TPC spelling.
+
+The selection is polled because MuseScore 4.7 does not reliably emit the legacy
+`scoreStateChanged` signal for selection changes. The legacy adapter also
+handles that signal when it does fire.
+
+## Development
+
+Run the core tests:
+
+```bash
+node --test tests/core.test.js
+```
+
+Rebuild the packages after changing shared files:
+
+```bash
+./tools/package.sh
+```
+
+Project layout:
+
+```text
+src/shared/ui/       shared QML view and JavaScript model
+src/legacy/          legacy MuseScore plugin adapter
+src/extension/       extension form and manifest
+tests/               Node tests for the shared model
+tools/package.sh     package builder
+assets/              plugin icon
+docs/                screenshots
+```
+
+The shared view can also be loaded with any Qt 6 QML runner for visual
+iteration. The screenshots in this README were rendered offscreen with Qt 6.
+
+## Limitations
+
+- Every possible position is shown; the plugin does not choose a fingering.
+- The fingerboard is schematic: semitones have equal visual spacing, not
+  physical fingerboard spacing.
+- The plugin is read-only. It cannot insert or edit notes.
+- Native docking is not used. In MuseScore 4.7 the panel floats, because
+  legacy docking is unreliable and new extension forms do not support docking.
+- Violin tuning only (G3, D4, A4, E5); viola and cello are not included.
+- Transposing instruments are not converted; the violin is non-transposing.
+
+## License
+
+GPL-3.0-only. See [LICENSE](LICENSE).
