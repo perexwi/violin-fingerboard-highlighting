@@ -1,0 +1,16 @@
+{
+    "uri": "musescore://extensions/violin_diapason",
+    "type": "form",
+    "title": "Violin Diapason",
+    "description": "Violin fingerboard highlighting the selected notes.",
+    "thumbnail": "violin_diapason.png",
+    "version": "0.1.0",
+    "apiversion": 2,
+    "ui_context": "ProjectOpened",
+    "modal": false,
+    "actions": [
+        {
+            "path": "Main.qml"
+        }
+    ]
+}
