@@ -15,6 +15,9 @@ VERSION="$(sed -n 's/.*"version":[[:space:]]*"\([^"]*\)".*/\1/p' \
               "$ROOT/src/extension/manifest.json" | head -n 1)"
 VERSION="${VERSION:-0.0.0}"
 
+LEGACY_ARCHIVE="$RELEASE_DIR/violin-fingerboard-highlighting-$VERSION-legacy-plugin.zip"
+EXTENSION_ARCHIVE="$RELEASE_DIR/violin-fingerboard-highlighting-$VERSION-extension.zip"
+
 rm -rf "$LEGACY_DIR" "$EXTENSION_DIR"
 install -d "$LEGACY_DIR/ui" "$EXTENSION_DIR/ui"
 
@@ -35,18 +38,15 @@ rm -rf "$RELEASE_DIR"
 if command -v zip >/dev/null 2>&1; then
     install -d "$RELEASE_DIR"
     (cd "$ROOT/dist/legacy" \
-        && zip -qr "$RELEASE_DIR/violin-fingerboard-highlighting-$VERSION.zip" \
-                   violin-fingerboard-highlighting)
+        && zip -qr "$LEGACY_ARCHIVE" violin-fingerboard-highlighting)
     (cd "$ROOT/dist/extension" \
-        && zip -qr "$RELEASE_DIR/violin_fingerboard_highlighting-$VERSION.zip" \
-                   violin_fingerboard_highlighting)
+        && zip -qr "$EXTENSION_ARCHIVE" violin_fingerboard_highlighting)
 fi
 
 printf 'Built:\n  %s\n  %s\n' "$LEGACY_DIR" "$EXTENSION_DIR"
 if command -v zip >/dev/null 2>&1; then
     printf '\nRelease archives:\n  %s\n  %s\n' \
-        "$RELEASE_DIR/violin-fingerboard-highlighting-$VERSION.zip" \
-        "$RELEASE_DIR/violin_fingerboard_highlighting-$VERSION.zip"
+        "$LEGACY_ARCHIVE" "$EXTENSION_ARCHIVE"
 else
     printf '\nzip not found; release archives were not built.\n'
 fi
