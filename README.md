@@ -50,7 +50,11 @@ This creates:
 ```text
 dist/legacy/violin-fingerboard-highlighting/
 dist/extension/violin_fingerboard_highlighting/
+dist/releases/*.zip
 ```
+
+The release archives are zipped copies of the two package folders. They are
+skipped when `zip` is not installed.
 
 ### Legacy plugin (MuseScore 4.7.x)
 
@@ -204,6 +208,8 @@ docs/                screenshots
 
 The shared view can also be loaded with any Qt 6 QML runner for visual
 iteration. The screenshots in this README were rendered offscreen with Qt 6.
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Limitations
 

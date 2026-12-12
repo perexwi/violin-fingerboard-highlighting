@@ -26,7 +26,8 @@ the packaging script.
 - Rebuild installable packages after touching anything under `src/`, `assets/`,
   or `LICENSE`: `./tools/package.sh`.
 - `tools/package.sh` needs bash and POSIX `install` (macOS works; Windows needs
-  Git Bash or WSL). Don't turn it into a PowerShell/cmd-specific script.
+  Git Bash or WSL); it also writes `dist/releases/*.zip` when `zip` is
+  available. Don't turn it into a PowerShell/cmd-specific script.
 - There is no lint, typecheck, formatter, or CI config. Don't invent commands.
 
 ## Constraints
@@ -39,7 +40,8 @@ the packaging script.
 - QML component filenames must match the component name (`FingerboardView`).
   Keep 4-space indentation and the existing brace style.
 - Plugin version `0.1.0` is duplicated in `src/legacy/ViolinFingerboardHighlighting.qml`
-  and `src/extension/manifest.json`; bump both together.
+  and `src/extension/manifest.json`; bump both together and add a
+  `CHANGELOG.md` entry when releasing.
 
 ## MuseScore host quirks
 
