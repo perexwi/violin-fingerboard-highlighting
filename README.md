@@ -37,6 +37,11 @@ Build the installable packages first:
 ./tools/package.sh
 ```
 
+`tools/package.sh` is a POSIX bash script. It runs on Linux and macOS, and on
+Windows from Git Bash or WSL. If bash is unavailable, copy the files by hand and
+keep the same `ui/` layout inside each package, including the icon and
+`LICENSE`.
+
 This creates:
 
 ```text
@@ -48,9 +53,24 @@ dist/extension/violin_fingerboard_highlighting/
 
 Copy the legacy package into the MuseScore plugins directory:
 
+| OS | Default plugins directory |
+| --- | --- |
+| Windows | `%USERPROFILE%\Documents\MuseScore4\Plugins` |
+| macOS | `~/Documents/MuseScore4/Plugins` |
+| Linux | `~/Documents/MuseScore4/Plugins` |
+
+Linux / macOS:
+
 ```bash
 mkdir -p ~/Documents/MuseScore4/Plugins
 cp -r dist/legacy/violin-fingerboard-highlighting ~/Documents/MuseScore4/Plugins/
+```
+
+Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\Documents\MuseScore4\Plugins" | Out-Null
+Copy-Item -Recurse dist/legacy/violin-fingerboard-highlighting "$HOME\Documents\MuseScore4\Plugins"
 ```
 
 Restart MuseScore, open **Plugins > Manage plugins...**, find
@@ -61,12 +81,37 @@ from **Plugins > Composing/arranging tools**.
 
 Copy the extension package into the extensions directory:
 
+| OS | Default extensions directory |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\MuseScore\MuseScore4\extensions` |
+| macOS | `~/Library/Application Support/MuseScore/MuseScore4/extensions` |
+| Linux | `~/.local/share/MuseScore/MuseScore4/extensions` |
+
+Create the directory if it does not exist, then copy the package into it.
+Linux:
+
 ```bash
 mkdir -p ~/.local/share/MuseScore/MuseScore4/extensions
 cp -r dist/extension/violin_fingerboard_highlighting ~/.local/share/MuseScore/MuseScore4/extensions/
 ```
 
-For MuseScore 5.x, use `MuseScore5` instead of `MuseScore4` in the path.
+macOS:
+
+```bash
+mkdir -p "$HOME/Library/Application Support/MuseScore/MuseScore4/extensions"
+cp -r dist/extension/violin_fingerboard_highlighting "$HOME/Library/Application Support/MuseScore/MuseScore4/extensions/"
+```
+
+Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\MuseScore\MuseScore4\extensions" | Out-Null
+Copy-Item -Recurse dist/extension/violin_fingerboard_highlighting "$env:LOCALAPPDATA\MuseScore\MuseScore4\extensions"
+```
+
+For MuseScore 5.x, use `MuseScore5` instead of `MuseScore4` in the path. On
+macOS the extensions folder is under `Library/Application Support`, while the
+legacy plugins folder is under `Documents`.
 
 Restart MuseScore, enable **Violin Fingerboard Highlighting** on the **Plugins** page
 (**Plugins > Manage plugins...**), and launch it from
